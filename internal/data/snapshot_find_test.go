@@ -89,3 +89,23 @@ func TestFindAllSubpathError(t *testing.T) {
 		}))
 	test.Assert(t, count == 2, "unexpected number of subfolder errors: %v, wanted %v", count, 2)
 }
+
+func TestFindAllLatestAndExplicitID(t *testing.T) {
+	repo := repository.TestRepository(t)
+	snapshot := data.TestCreateSnapshot(t, repo, parseTimeUTC("2017-07-07 07:07:07"), 1)
+	id := snapshot.ID().String()
+	for _, args := range [][]string{{id, "latest"}, {"latest", id}} {
+		count := 0
+		err := (&data.SnapshotFilter{Hosts: []string{"foo"}}).FindAll(t.Context(), repo, repo, args,
+			func(_ string, sn *data.Snapshot, err error) error {
+				if err == nil && *sn.ID() == *snapshot.ID() {
+					count++
+				}
+				return err
+			})
+		test.OK(t, err)
+		if count != 1 {
+			t.Errorf("FindAll(%v) returned the snapshot %d times", args, count)
+		}
+	}
+}

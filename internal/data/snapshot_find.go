@@ -158,6 +158,9 @@ func (f *SnapshotFilter) FindAll(ctx context.Context, be restic.Lister, loader r
 						f.Paths, f.Tags, f.Hosts)
 				}
 				if sn != nil {
+					if ids.Has(*sn.ID()) {
+						continue
+					}
 					ids.Insert(*sn.ID())
 				}
 			} else if strings.HasPrefix(s, "latest:") {
